@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norwegian Singles Pacer | VDOT & Sweetspot Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#4A90E2">
+
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">Norwegian Singles Pacer</div>
+            <div class="settings-trigger">⚙️</div>
+        </header>
+
+        <main>
+            <!-- Performance Input Section -->
+            <section class="card input-section">
+                <h2>Performance Data</h2>
+                <div class="input-group">
+                    <label>Distance</label>
+                    <select id="distanceSelect">
+                        <option value="5000">5 km</option>
+                        <option value="10000" selected>10 km</option>
+                        <option value="21097">Half Marathon</option>
+                        <option value="42195">Marathon</option>
+                        <option value="custom">Custom (m)</option>
+                    </select>
+                    <input type="number" id="customDistance" placeholder="Meters" class="hidden">
+                </div>
+
+                <div class="input-group">
+                    <label>Time (HH:MM:SS)</label>
+                    <div class="time-inputs">
+                        <input type="number" id="timeH" placeholder="00" min="0"> :
+                        <input type="number" id="timeM" placeholder="40" min="0" max="59"> :
+                        <input type="number" id="timeS" placeholder="00" min="0" max="59">
+                    </div>
+                </div>
+
+                <button id="btn-calculate" class="btn-primary">Calculate VDOT</button>
+            </section>
+
+            <!-- Results Section (Initially Hidden) -->
+            <section id="results-section" class="results-section hidden">
+                <div class="vdot-card glass-panel">
+                    <h3>VDOT Score</h3>
+                    <div class="vdot-display" id="vdot-result">--</div>
+                    <div class="fitness-level" id="fitness-level">Calculated from recent performance</div>
+
+                    <!-- V3.1 Summary Stats -->
+                    <div class="vdot-summary-grid">
+                        <div class="summary-item">
+                            <span class="label">Easy Pace</span>
+                            <span class="value" id="summary-easy">--:--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Threshold</span>
+                            <span class="value" id="summary-threshold">--:--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="weather-card glass-panel">
+                    <div class="weather-header">
+                        <h3>Sweetspot Correction</h3>
+                        <div id="weather-icon">🌤️</div>
+                    </div>
+                    <!-- V3.1 Location -->
+                    <div class="location-display" id="weather-location">Detecting Location...</div>
+                    <!-- V3.3 Metrics Grid -->
+                    <div class="weather-metrics-grid" id="weather-metrics-container">
+                        <div class="metric-item" title="Temperature">
+                            <span class="metric-icon">🌡️</span>
+                            <span class="metric-val" id="val-temp">--°C</span>
+                            <span class="metric-label">Temp</span>
+                        </div>
+                        <div class="metric-item" title="Feels Like">
+                            <span class="metric-icon">🤔</span>
+                            <span class="metric-val" id="val-feels">--°C</span>
+                            <span class="metric-label">Feels</span>
+                        </div>
+                        <div class="metric-item" title="Wind Speed">
+                            <span class="metric-icon">💨</span>
+                            <span class="metric-val" id="val-wind">-- m/s</span>
+                            <span class="metric-label">Wind</span>
+                        </div>
+                        <div class="metric-item" title="Humidity">
+                            <span class="metric-icon">💧</span>
+                            <span class="metric-val" id="val-hum">--%</span>
+                            <span class="metric-label">Hum</span>
+                        </div>
+                        <div class="metric-item" title="Cloudiness">
+                            <span class="metric-icon">☁️</span>
+                            <span class="metric-val" id="val-clouds">--%</span>
+                            <span class="metric-label">Cloud</span>
+                        </div>
+                        <div class="metric-item" title="UV Index">
+                            <span class="metric-icon">☀️</span>
+                            <span class="metric-val" id="val-uv">N/A</span>
+                            <span class="metric-label">UV</span>
+                        </div>
+                    </div>
+
+                    <div class="correction-result">
+                        <div class="pace-box base">
+                            <span>Base T-Pace</span>
+                            <strong id="pace-threshold">--:--</strong>
+                        </div>
+                        <div class="arrow">➔</div>
+                        <div class="pace-box corrected">
+                            <span>Adjusted</span>
+                            <strong id="pace-sweetspot">--:--</strong>
+                        </div>
+                    </div>
+
+                    <!-- V3.3 Summary Block -->
+                    <div id="weather-summary-block" class="weather-summary-block">
+                        Conditions: <strong>Waiting...</strong><br>
+                        Temperature: -- | Humidity: -- | Dew Point: --<br>
+                        Altitude: 0m | Total Pace Adjustment: <strong>0%</strong>
+                    </div>
+
+                    <button id="btn-refresh-weather" class="btn-small">Refresh Weather</button>
+                </div>
+
+                <div class="paces-card card">
+                    <h3>Time-Based Intervals</h3>
+                    <table class="paces-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Structure</th>
+                                <th>Target Range</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paces-time">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 1.5rem;">Distance-Based Intervals</h3>
+                    <table class="paces-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Structure</th>
+                                <th>Target Range</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paces-dist">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+
+                    <!-- V3.1 Notes -->
+                    <div class="notes-section">
+                        <h4>Notes:</h4>
+                        <ul>
+                            <li>Keep rest periods short, about 60 seconds to maintain lactate state.</li>
+                            <li>Rest can be standing, walking, or easy jogging.</li>
+                            <li>Total quality running time should be 20-25% of weekly mileage.</li>
+                            <li>Easy runs should be extremely easy (max 70% max heart rate).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="chart-container card">
+                    <canvas id="vdotChart"></canvas>
+                </div>
+            </section>
+        </main>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h3>API Configuration</h3>
+                <div class="input-group">
+                    <label>Runalyze API Key</label>
+                    <input type="password" id="apiKeyRunalyze" placeholder="Enter key">
+                </div>
+                <div class="input-group">
+                    <label>OpenWeather API Key</label>
+                    <input type="password" id="apiKeyWeather" placeholder="Enter key">
+                </div>
+                <button id="btn-save-settings" class="btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/service-worker.js')
+                .then(registration => {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                })
+                .catch(err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+        }
+    </script>
+</body>
+
+</html>
